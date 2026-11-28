@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ORS - Department Notices</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-light">
+
+<!-- Navigation -->
+<nav class="navbar navbar-dark bg-primary px-4">
+    <a class="navbar-brand fw-bold" href="/dashboard.html">
+        ORS Portal
+    </a>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-light" href="/dashboard.html">
+            Back to Home
+        </a>
+    </div>
+</nav>
+
+<main class="container py-4">
+
+    <!-- Department Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h1 id="departmentTitle">Department</h1>
+
+            <p class="text-secondary">
+                Department notices, news and academic resources.
+            </p>
+        </div>
+
+        <a href="/dashboard.html" class="btn btn-outline-primary">
+            ← Back to Home
+        </a>
+    </div>
+
+    <div id="messageArea"></div>
+
+    <!-- Upload Notice -->
+    <section class="card shadow-sm border-0 my-4">
+        <div class="card-body p-4">
+
+            <h2 class="h4">Upload Department Notice</h2>
+
+            <p class="text-secondary">
+                Students and faculty can submit department-related notices.
+                Student submissions may require faculty review.
+            </p>
+
+            <form id="uploadForm" enctype="multipart/form-data">
+
+                <input
+                    type="hidden"
+                    id="departmentId"
+                    name="departmentId">
+
+                <div class="mb-3">
+                    <label class="form-label" for="title">
+                        Notice title
+                    </label>
+
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="title"
+                        name="title"
+                        maxlength="200"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="postType">
+                        Notice type
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="postType"
+                        name="postType"
+                        required>
+
+                        <option value="NOTICE">
+                            Notice / News
+                        </option>
+
+                        <option value="RESOURCE">
+                            Academic Resource
+                        </option>
+                    </select>
+                </div>
+
+                <input
+                    type="hidden"
+                    name="scope"
+                    value="COLLEGE">
+
+                <div class="mb-3">
+                    <label class="form-label" for="description">
+                        Description
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        rows="4"
+                        maxlength="5000"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="file">
+                        Attachment (optional, max 10 MB)
+                    </label>
+
+                    <input
+                        class="form-control"
+                        type="file"
+                        id="file"
+                        name="file"
+                        accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+                </div>
+
+                <button
+                    class="btn btn-primary"
+                    type="submit"
+                    id="uploadButton">
+
+                    Upload Notice
+                </button>
+
+                <p
+                    id="uploadMessage"
+                    class="mt-3 mb-0"
+                    role="status">
+                </p>
+
+            </form>
+        </div>
+    </section>
+
+    <!-- Department Notices -->
+    <section class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">
+                    Department Notices
+                </h2>
+
+                <button
+                    class="btn btn-outline-primary btn-sm"
+                    id="refreshButton"
+                    type="button">
+
+                    Refresh
+                </button>
+            </div>
+
+            <div id="noticeList" class="row g-3"></div>
+
+            <p id="emptyMessage" class="text-secondary">
+                Loading notices...
+            </p>
+
+        </div>
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Check login
+    const storedUser = sessionStorage.getItem("orsUser");
+
+    if (!storedUser) {
+        window.location.replace("/login.html");
+        return;
+    }
+
+    // Read department from URL
+    const params = new URLSearchParams(window.location.search);
+
+    const departmentId = params.get("id");
+    const departmentName = params.get("name") || "Department";
+
+    if (!departmentId || !/^\d+$/.test(departmentId)) {
+        window.location.replace("/dashboard.html");
+        return;
+    }
+
+    document.getElementById("departmentTitle").textContent =
+        departmentName + " Department";
+
+    document.title = "ORS - " + departmentName;
+
+    document.getElementById("departmentId").value =
+        departmentId;
+
+    const noticeList =
+        document.getElementById("noticeList");
+
+    const emptyMessage =
+        document.getElementById("emptyMessage");
+
+    const uploadForm =
+        document.getElementById("uploadForm");
+
+    const uploadMessage =
+        document.getElementById("uploadMessage");
+
+    const uploadButton =
+        document.getElementById("uploadButton");
+
+    const messageArea =
+        document.getElementById("messageArea");
+
+    // Escape text before inserting it into HTML
+    function safeText(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[ch]));
+    }
+
+    // Display messages
+    function showMessage(message, type = "info") {
+        messageArea.innerHTML = "";
+
+        const alert = document.createElement("div");
+        alert.className = "alert alert-" + type;
+        alert.textContent = message;
+
+        messageArea.appendChild(alert);
+    }
+
+    // Format date
+    function formatDate(value) {
+        if (!value) {
+            return "Date unavailable";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString();
+    }
+
+    // Load department notices
+    async function loadNotices() {
+
+        noticeList.innerHTML = "";
+
+        emptyMessage.classList.remove("d-none");
+        emptyMessage.textContent = "Loading notices...";
+
+        try {
+            const response = await fetch(
+                "/api/department-posts?departmentId=" +
+                encodeURIComponent(departmentId)
+            );
+
+            if (response.status === 401) {
+                window.location.replace("/login.html");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not load department notices.");
+            }
+
+            const posts = await response.json();
+
+            if (!Array.isArray(posts) || posts.length === 0) {
+                emptyMessage.textContent =
+                    "No notices available for this department yet.";
+                return;
+            }
+
+            emptyMessage.classList.add("d-none");
+
+            posts.forEach(function (post) {
+
+                const title =
+                    safeText(post.title || "Untitled");
+
+                const type =
+                    safeText(post.post_type || "NOTICE");
+
+                const description =
+                    safeText(post.description || "");
+
+                // Current controller returns uploaded_by.
+                // Author name/role will appear when the backend
+                // includes author_name and author_role.
+                const authorName =
+                    post.author_name ||
+                    (post.uploaded_by
+                        ? "User #" + post.uploaded_by
+                        : "ORS User");
+
+                const authorRole =
+                    post.author_role || "User";
+
+                const collegeName =
+                    post.college_name || "";
+
+                const authorText =
+                    "Posted by " +
+                    safeText(authorName) +
+                    " (" +
+                    safeText(authorRole) +
+                    ")" +
+                    (collegeName
+                        ? " · " + safeText(collegeName)
+                        : "");
+
+                const createdAt =
+                    safeText(formatDate(post.created_at));
+
+                const card = document.createElement("div");
+                card.className = "col-md-6";
+
+                card.innerHTML = `
+                    <article class="border rounded-3 p-3 h-100 bg-white">
+
+                        <span class="badge text-bg-primary">
+                            ${type}
+                        </span>
+
+                        <h3 class="h5 mt-2">
+                            ${title}
+                        </h3>
+
+                        <p>${description}</p>
+
+                        <div class="small text-secondary">
+                            ${authorText}
+                            <br>
+                            ${createdAt}
+                        </div>
+
+                        ${
+                            post.has_file
+                                ? `
+                                    <a
+                                        class="btn btn-sm btn-outline-primary mt-2"
+                                        href="/api/department-posts/${encodeURIComponent(post.id)}/file">
+
+                                        Download attachment
+                                    </a>
+                                `
+                                : ""
+                        }
+
+                    </article>
+                `;
+
+                noticeList.appendChild(card);
+            });
+
+        } catch (error) {
+            emptyMessage.classList.remove("d-none");
+            emptyMessage.textContent =
+                "Could not load notices. Please try again.";
+
+            console.error("Notice loading error:", error);
+        }
+    }
+
+    // Upload notice
+    uploadForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        uploadButton.disabled = true;
+        uploadMessage.className =
+            "mt-3 mb-0 text-secondary";
+
+        uploadMessage.textContent =
+            "Uploading notice...";
+
+        try {
+            const response = await fetch(
+                "/api/department-posts",
+                {
+                    method: "POST",
+                    body: new FormData(uploadForm)
+                }
+            );
+
+            const result =
+                await response.json().catch(() => ({}));
+
+            if (response.status === 401) {
+                window.location.replace("/login.html");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Upload failed."
+                );
+            }
+
+            uploadMessage.className =
+                "mt-3 mb-0 text-success";
+
+            uploadMessage.textContent =
+                result.status === "PENDING"
+                    ? "Notice uploaded. It is waiting for faculty review."
+                    : "Notice uploaded and published.";
+
+            uploadForm.reset();
+
+            document.getElementById("departmentId").value =
+                departmentId;
+
+            await loadNotices();
+
+        } catch (error) {
+            uploadMessage.className =
+                "mt-3 mb-0 text-danger";
+
+            uploadMessage.textContent =
+                error.message || "Upload failed.";
+        } finally {
+            uploadButton.disabled = false;
+        }
+    });
+
+    // Refresh notices
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadNotices);
+
+    // Initial load
+    loadNotices();
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ORS | Placements & CDC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-primary px-4">
+    <a class="navbar-brand fw-bold" href="/">ORS Portal</a>
+    <a href="/" class="btn btn-light">Home</a>
+</nav>
+
+<header class="bg-light py-5">
+    <div class="container">
+        <h1>Career Development Centre (CDC)</h1>
+        <p class="lead">Placement drives, company updates, eligibility criteria and career resources.</p>
+    </div>
+</header>
+
+<main class="container py-4">
+    <h2 class="mb-3">Placement Drives</h2>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-success">Demo</span>
+                    <h3 class="h5 mt-2">Software Developer Recruitment</h3>
+                    <p>Department: CSE, ISE, ECE</p>
+                    <p>Eligibility: Check the official company notification.</p>
+                    <p>Deadline: See the official CDC announcement.</p>
+                    <button class="btn btn-primary" onclick="showMessage()">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-secondary">Resources</span>
+                    <h3 class="h5 mt-2">Placement Preparation</h3>
+                    <ul>
+                        <li>Resume preparation</li>
+                        <li>Aptitude practice</li>
+                        <li>Data structures and algorithms</li>
+                        <li>Technical and HR interviews</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p id="message" class="mt-4" role="status"></p>
+
+    <div class="alert alert-info mt-4">
+        Demo content only. Official drives, eligibility rules and deadlines
+        will be loaded from the backend after the CDC APIs are implemented.
+    </div>
+</main>
+
+<script>
+function showMessage() {
+    document.getElementById("message").textContent =
+        "Placement drive details will be connected to the ORS backend next.";
+}
+</script>
+</body>
+</html>

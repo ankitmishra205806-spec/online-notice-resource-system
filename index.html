@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORS | Online Notice and Resource System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">ORS<span>.</span></a>
+            <button class="navbar-toggler bg-light" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                    <a class="nav-link" href="#notices">Notices</a>
+                    <a class="nav-link" href="#departments">Departments</a>
+                    <a class="nav-link" href="#cdc">Placements</a>
+                    <a class="btn btn-light login-btn px-4" href="/login.html">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <div class="hero-label">YOUR CAMPUS, ONE PORTAL</div>
+                    <h1>Everything happening on campus, <span>in one place.</span></h1>
+                    <p>Discover official college notices, academic resources, department updates and placement opportunities through ORS.</p>
+                    <a href="#notices" class="btn btn-primary btn-lg mt-3">Explore Notices</a>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="hero-card">
+                        <div class="hero-card-icon">📢</div>
+                        <h3 class="fw-bold mt-3">Stay informed.</h3>
+                        <p>Find important updates from your college departments without missing announcements.</p>
+                        <div class="mini-stat">
+                            <strong>Notices & Resources</strong>
+                            <span>Academic and campus information</span>
+                        </div>
+                        <div class="mini-stat">
+                            <strong>Placement Updates</strong>
+                            <span>Opportunities from the CDC</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="notices" class="section-padding">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">CAMPUS UPDATES</div>
+                    <h2>Latest Notices</h2>
+                    <p>Search announcements and filter by category.</p>
+                </div>
+
+                <input id="noticeSearch" class="form-control search-box"
+                       type="search" placeholder="Search notices..."
+                       aria-label="Search notices">
+            </div>
+
+            <div class="filter-buttons">
+                <button type="button" class="filter-btn active" data-category="All">All</button>
+                <button type="button" class="filter-btn" data-category="Examinations">Examinations</button>
+                <button type="button" class="filter-btn" data-category="Workshops">Workshops</button>
+                <button type="button" class="filter-btn" data-category="Placements">Placements</button>
+                <button type="button" class="filter-btn" data-category="Sports">Sports</button>
+                <button type="button" class="filter-btn" data-category="Fests & Events">Fests & Events</button>
+                <button type="button" class="filter-btn" data-category="Academics">Academics</button>
+            </div>
+
+            <div id="noticeList" class="row g-4"></div>
+            <div id="emptyNotices" class="empty-message d-none">
+                No notices match your search.
+            </div>
+        </div>
+    </section>
+
+    <section id="departments" class="section-padding departments-section">
+        <div class="container">
+            <div class="eyebrow">EXPLORE YOUR COLLEGE</div>
+            <h2>Departments & Sections</h2>
+            <p class="section-description">Browse updates from academic departments and college support sections.</p>
+            <div id="departmentList" class="row g-3"></div>
+        </div>
+    </section>
+
+    <section id="cdc" class="section-padding">
+        <div class="container">
+            <div class="cdc-banner">
+                <div>
+                    <div class="eyebrow">CAREER OPPORTUNITIES</div>
+                    <h2>Placement & Career Development Cell</h2>
+                    <p>Explore placement announcements, company drives and preparation resources for eligible students.</p>
+                </div>
+                <a href="/placements.html" class="btn btn-light btn-lg">Explore Placements</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container d-flex flex-wrap justify-content-between gap-3">
+            <span>© 2026 ORS — Online Notice and Resource System</span>
+            <a href="#notices">Back to top ↑</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

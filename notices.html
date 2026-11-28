@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Notices | ORS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #1e3a8a;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .notice-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .notice-title {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .notice-meta {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .notice-description {
+            white-space: pre-wrap;
+            margin-top: 12px;
+        }
+
+        .notice-type {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            background: white;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="dashboard.html">ORS | Online Notice & Resource System</a>
+
+        <a href="dashboard.html" class="btn btn-light btn-sm">
+            Back to Home
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <div class="page-header">
+        <h2 class="mb-2">College Notices</h2>
+        <p class="text-muted mb-0">
+            View the latest published college notices and resources.
+        </p>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Latest Notices</h4>
+        <button class="btn btn-primary" onclick="loadNotices()">
+            Refresh
+        </button>
+    </div>
+
+    <div id="message" class="alert alert-info">
+        Loading notices...
+    </div>
+
+    <div id="noticeList"></div>
+
+</div>
+
+<script>
+    const noticeList = document.getElementById("noticeList");
+    const message = document.getElementById("message");
+
+    function getUser() {
+        try {
+            return JSON.parse(sessionStorage.getItem("orsUser"));
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    async function loadNotices() {
+        noticeList.innerHTML = "";
+        message.className = "alert alert-info";
+        message.textContent = "Loading notices...";
+
+        try {
+            const response = await fetch("/api/notices", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                message.className = "alert alert-warning";
+                message.textContent = "Please log in to view notices.";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load notices. HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            // API may return an array directly or an object containing notices.
+            const notices = Array.isArray(data)
+                ? data
+                : (data.notices || data.content || []);
+
+            if (!notices.length) {
+                message.style.display = "none";
+                noticeList.innerHTML = `
+                    <div class="empty-message">
+                        <h5>No published notices</h5>
+                        <p class="mb-0">There are no notices available right now.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            message.style.display = "none";
+
+            notices.forEach(function (notice) {
+                const title = escapeHTML(notice.title || "Untitled Notice");
+                const description = escapeHTML(notice.description || "");
+                const type = escapeHTML(notice.post_type || notice.type || "NOTICE");
+                const author = escapeHTML(
+                    notice.author_name || notice.uploaded_by || "College Administration"
+                );
+                const date = escapeHTML(notice.created_at || notice.date || "");
+
+                const card = document.createElement("div");
+                card.className = "notice-card";
+
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <h5 class="notice-title mb-1">${title}</h5>
+                        <span class="notice-type">${type}</span>
+                    </div>
+
+                    <div class="notice-meta mt-2">
+                        Posted by: ${author}
+                        ${date ? " | " + date : ""}
+                    </div>
+
+                    ${description ? `
+                        <div class="notice-description">${description}</div>
+                    ` : ""}
+                `;
+
+                noticeList.appendChild(card);
+            });
+
+        } catch (error) {
+            message.style.display = "block";
+            message.className = "alert alert-danger";
+            message.textContent =
+                "Could not load notices. Please check the server or API endpoint.";
+            console.error(error);
+        }
+    }
+
+    // Load notices when the page opens.
+    loadNotices();
+</script>
+
+</body>
+</html>
